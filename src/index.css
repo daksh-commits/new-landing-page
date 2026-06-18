@@ -1,0 +1,369 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+}
+
+/* Lenis smooth scroll (scroll-behavior must stay auto — Lenis drives the easing) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+/* Invisible scrollbar — scrolling still works, Lenis keeps it smooth */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background: #ffffff;
+  color: #111827;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Instrument Serif display headings — editorial treatment: optical tightening,
+   balanced line wrapping, ligatures/kerning on. */
+.font-display {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-feature-settings: 'liga' 1, 'kern' 1;
+}
+
+/* Brand-tinted text selection */
+::selection {
+  background: rgba(240, 171, 252, 0.4);
+}
+
+/* Animated underline for nav links */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1.5px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Clean white surface with a soft border + shadow */
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(17, 24, 39, 0.07);
+  box-shadow: 0 4px 28px rgba(17, 12, 46, 0.05);
+}
+
+/* ---------- Glassmorphism system (post-hero redesign) ---------- */
+
+/* Liquid-glass panel (Apple-style): near-transparent fill, heavy backdrop
+   blur, and a specular gradient rim rendered via the masked border-ring
+   trick. The petals and page behind show through, frosted.
+   Never nest .glass inside .glass. */
+.glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.08);
+  background-blend-mode: luminosity;
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: none;
+  box-shadow:
+    0 16px 48px -16px rgba(76, 29, 149, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75),
+    inset 0 0 28px rgba(255, 255, 255, 0.3);
+}
+/* Specular frosted rim — the bright "rough" edge of the glass */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.35) 25%,
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(255, 255, 255, 0.08) 58%,
+    rgba(255, 255, 255, 0.35) 78%,
+    rgba(255, 255, 255, 1) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Fine frost grain inside the panel — the roughness of real etched glass */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  pointer-events: none;
+}
+
+/* Stronger glass for the floating nav (more fill so links stay legible) */
+.glass-strong {
+  position: relative;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: none;
+  box-shadow:
+    0 10px 36px -10px rgba(76, 29, 149, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+.glass-strong::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.2) 45%,
+    rgba(255, 255, 255, 0.2) 55%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Denser fill once content scrolls beneath, so dark links stay crisp */
+.glass-strong-scrolled {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* Solid sub-card for use INSIDE a glass panel (no nested backdrop-filter) */
+.glass-inner {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.93);
+  }
+}
+
+/* Post-hero typography scope: Instrument Sans body, larger and airier.
+   The hero (outside this wrapper) keeps Inter untouched. */
+.post-hero {
+  font-family: 'Instrument Sans', 'Inter', sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  letter-spacing: 0.002em;
+  font-feature-settings: 'liga' 1, 'kern' 1;
+}
+.post-hero p {
+  text-wrap: pretty;
+}
+
+/* Pink → magenta → purple gradient pill button */
+.btn-pink {
+  background-image: linear-gradient(135deg, #f0abfc 0%, #d946ef 55%, #a855f7 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(217, 70, 239, 0.28);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.btn-pink:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Glossy obsidian pill button (FintechX-style): charcoal→black gradient with
+   pillowy dual-inset white highlights and a bright white circular arrow badge.
+   Reads as a premium "liquid" button on both light and dark surfaces. */
+.btn-glossy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background-image: linear-gradient(110deg, #f0abfc 0%, #d946ef 55%, #a855f7 100%);
+  color: #ffffff;
+  border-radius: 100px;
+  padding: 0.3rem 0.35rem 0.3rem 1.1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    inset 4px 4px 8px rgba(255, 255, 255, 0.4),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.18),
+    0 8px 22px rgba(217, 70, 239, 0.4);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+.btn-glossy:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+.btn-glossy:active {
+  transform: translateY(0);
+}
+/* White circular arrow badge on the trailing edge */
+.btn-glossy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #d946ef;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-glossy:hover .btn-glossy-icon {
+  transform: translateX(2px);
+}
+
+/* Outline pill button on white */
+.btn-outline {
+  background: #ffffff;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+  color: #111827;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.btn-outline:hover {
+  background: #f9fafb;
+  border-color: rgba(17, 24, 39, 0.2);
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes floatY-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-26px);
+  }
+}
+.animate-float {
+  animation: floatY 7s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: floatY-slow 11s ease-in-out infinite;
+}
+
+/* Infinite logo marquee (track is duplicated 2x, so -50% loops seamlessly) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 34s linear infinite;
+}
+
+/* Pink → purple gradient text */
+.text-gradient {
+  background-image: linear-gradient(120deg, #d946ef 0%, #a855f7 55%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Animated shimmering gradient text */
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+.text-shimmer {
+  background-image: linear-gradient(110deg, #c026d3, #a855f7, #ec4899, #a855f7, #c026d3);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Fine film grain overlay for a premium, less-flat surface */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/* On-load entrance — rises + fades in (stagger via inline animation-delay) */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-rise {
+  animation: heroRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-slow,
+  .animate-marquee,
+  .text-shimmer,
+  .animate-aurora,
+  .animate-pulse-soft,
+  .hero-rise {
+    animation: none;
+  }
+}
